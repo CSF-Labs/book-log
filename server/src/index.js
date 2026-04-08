@@ -1,17 +1,14 @@
-import Fastify from 'fastify'
-import cors from '@fastify/cors'
-import booksRoutes from './routes/books.js'
+import { buildApp, buildDb } from './app.js'
 
-const fastify = Fastify({ logger: true })
+const PORT = parseInt(process.env.PORT || '4200')
+const DB_PATH = process.env.DB_PATH || new URL('../../data/books.db', import.meta.url).pathname
 
-await fastify.register(cors, { origin: ['http://localhost:5173', 'http://localhost:5174'] })
-await fastify.register(booksRoutes, { prefix: '/api' })
-
-fastify.get('/health', async () => ({ ok: true }))
+const db = buildDb(DB_PATH)
+const app = await buildApp({ db, serveClient: true, logger: true })
 
 try {
-  await fastify.listen({ port: 4040, host: '0.0.0.0' })
+  await app.listen({ port: PORT, host: '0.0.0.0' })
 } catch (err) {
-  fastify.log.error(err)
+  app.log.error(err)
   process.exit(1)
 }
