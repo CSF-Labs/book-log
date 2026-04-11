@@ -68,8 +68,9 @@ function startEdit(book: Book) {
       </v-btn>
     </v-app-bar>
 
-    <v-main class="bg-surface">
-      <v-container max-width="1000" class="py-8">
+    <v-main>
+      <div class="app-background">
+        <v-container max-width="1200" class="py-12">
         <v-alert
           v-if="actionError"
           type="error"
@@ -83,15 +84,15 @@ function startEdit(book: Book) {
           {{ actionError }}
         </v-alert>
 
-        <v-row v-if="showForm || editingBook" class="mb-6">
-          <v-col cols="12" md="8" offset-md="2">
-            <v-card elevation="2" data-testid="add-form-section">
-              <v-card-title class="pb-2">
-                <v-icon icon="mdi-plus-circle" class="mr-2" />
+        <v-row v-if="showForm || editingBook" class="mb-8">
+          <v-col cols="12" lg="8" offset-lg="2">
+            <v-card elevation="3" data-testid="add-form-section" class="form-card">
+              <v-card-title class="pb-3">
+                <v-icon icon="mdi-plus-circle" class="mr-2" size="28" />
                 {{ editingBook ? 'Edit book' : 'Add a book' }}
               </v-card-title>
               <v-divider />
-              <v-card-text class="pt-6">
+              <v-card-text class="pt-8">
                 <BookForm
                   :editing="editingBook || undefined"
                   @submit="editingBook ? handleEdit($event) : handleAdd($event)"
@@ -102,10 +103,10 @@ function startEdit(book: Book) {
           </v-col>
         </v-row>
 
-        <div v-if="store.loading" class="d-flex justify-center py-16" data-testid="loading">
+        <div v-if="store.loading" class="d-flex justify-center py-24" data-testid="loading">
           <div class="text-center">
-            <v-progress-circular indeterminate color="primary" size="64" />
-            <p class="mt-4 text-subtitle-2">Loading your books...</p>
+            <v-progress-circular indeterminate color="primary" size="72" width="6" />
+            <p class="mt-6 text-subtitle-2 text-medium-emphasis">Loading your books...</p>
           </div>
         </div>
         <v-alert
@@ -118,17 +119,20 @@ function startEdit(book: Book) {
         >
           {{ store.error }}
         </v-alert>
-        <div v-else-if="store.books.length === 0" class="text-center py-16">
-          <v-icon icon="mdi-book-open-blank-variant" size="80" color="disabled" />
-          <h2 class="mt-4 text-h6">No books yet</h2>
-          <p class="text-medium-emphasis">Click "Add book" in the header to start tracking your reading</p>
+        <div v-else-if="store.books.length === 0" class="empty-state">
+          <v-icon icon="mdi-book-open-blank-variant" size="120" color="disabled" />
+          <h2 class="mt-6 text-h5 font-weight-500">No books yet</h2>
+          <p class="mt-3 text-body-2 text-medium-emphasis">Click "Add book" in the header to start tracking your reading</p>
         </div>
-        <div v-else>
-          <div class="mb-4 d-flex align-center">
-            <h2 class="text-h6">Your Books ({{ store.books.length }})</h2>
-            <v-spacer />
+        <div v-else class="books-section">
+          <div class="books-header">
+            <h2 class="text-h5 font-weight-600">Your Library</h2>
+            <v-chip variant="outlined" size="small" label>
+              <v-icon icon="mdi-library" size="small" start />
+              {{ store.books.length }} {{ store.books.length === 1 ? 'book' : 'books' }}
+            </v-chip>
           </div>
-          <div class="d-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem" data-testid="book-list">
+          <div class="books-grid" data-testid="book-list">
             <BookCard
               v-for="book in store.books"
               :key="book.id"
@@ -139,6 +143,70 @@ function startEdit(book: Book) {
           </div>
         </div>
       </v-container>
+    </div>
     </v-main>
   </v-app>
 </template>
+
+<style scoped>
+.app-background {
+  background: linear-gradient(135deg, var(--v-theme-surface) 0%, rgba(var(--v-theme-primary-rgb), 0.02) 100%);
+  min-height: 100vh;
+}
+
+.form-card {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.books-section {
+  margin-top: 24px;
+}
+
+.books-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid rgba(var(--v-theme-primary-rgb), 0.1);
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+@media (max-width: 900px) {
+  .books-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .books-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
