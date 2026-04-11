@@ -25,7 +25,7 @@ export const useBooksStore = defineStore('books', () => {
     try {
       const res = await fetch('/api/books')
       books.value = await res.json()
-    } catch (e) {
+    } catch {
       error.value = 'Failed to load books'
     } finally {
       loading.value = false
