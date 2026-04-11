@@ -58,11 +58,10 @@ function startEdit(book: Book) {
       </v-app-bar-title>
       <v-spacer />
       <v-btn
-        v-if="!showForm && !editingBook"
         prepend-icon="mdi-plus"
         variant="tonal"
         data-testid="add-book-btn"
-        @click="showForm = true"
+        @click="showForm = true; editingBook = null"
       >
         Add book
       </v-btn>
@@ -84,24 +83,28 @@ function startEdit(book: Book) {
           {{ actionError }}
         </v-alert>
 
-        <v-row v-if="showForm || editingBook" class="mb-8">
-          <v-col cols="12" lg="8" offset-lg="2">
-            <v-card elevation="3" data-testid="add-form-section" class="form-card">
-              <v-card-title class="pb-3">
-                <v-icon icon="mdi-plus-circle" class="mr-2" size="28" />
-                {{ editingBook ? 'Edit book' : 'Add a book' }}
-              </v-card-title>
-              <v-divider />
-              <v-card-text class="pt-8">
-                <BookForm
-                  :editing="editingBook || undefined"
-                  @submit="editingBook ? handleEdit($event) : handleAdd($event)"
-                  @cancel="editingBook = null; showForm = false"
-                />
-              </v-card-text>
-            </v-card>
-          </v-col>
-        </v-row>
+        <!-- Form Modal -->
+        <v-dialog
+          v-model="showForm"
+          max-width="500"
+          data-testid="add-form-section"
+          @update:model-value="(val) => { if (!val) editingBook = null }"
+        >
+          <v-card elevation="3" class="form-card">
+            <v-card-title class="pb-3">
+              <v-icon icon="mdi-plus-circle" class="mr-2" size="28" />
+              {{ editingBook ? 'Edit book' : 'Add a book' }}
+            </v-card-title>
+            <v-divider />
+            <v-card-text class="pt-8">
+              <BookForm
+                :editing="editingBook || undefined"
+                @submit="editingBook ? handleEdit($event) : handleAdd($event)"
+                @cancel="editingBook = null; showForm = false"
+              />
+            </v-card-text>
+          </v-card>
+        </v-dialog>
 
         <div v-if="store.loading" class="d-flex justify-center py-24" data-testid="loading">
           <div class="text-center">
