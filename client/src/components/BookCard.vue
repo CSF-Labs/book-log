@@ -16,103 +16,209 @@ function formatDate(d: string | null) {
 </script>
 
 <template>
-  <v-card class="book-card h-100" elevation="1" data-testid="book-card">
-    <!-- Content section -->
-    <v-card-item class="pb-2">
-      <template #prepend>
-        <v-icon icon="mdi-book" color="primary" size="28" />
-      </template>
-      <v-card-title data-testid="book-title" class="text-base font-weight-600">
-        {{ book.title }}
-      </v-card-title>
-      <v-card-subtitle data-testid="book-author" class="text-sm">
-        by {{ book.author }}
-      </v-card-subtitle>
-    </v-card-item>
+  <div class="book-card-wrapper">
+    <v-card class="book-card" elevation="4" data-testid="book-card">
+      <!-- Header with color accent bar -->
+      <div class="card-accent-bar" />
 
-    <!-- Metadata section -->
-    <v-card-text class="py-3 px-4">
-      <div class="d-flex flex-wrap ga-2 mb-3">
-        <v-chip
-          v-if="book.genre"
-          size="small"
-          color="primary"
-          variant="outlined"
-          data-testid="book-genre"
-        >
-          {{ book.genre }}
-        </v-chip>
-        <v-chip
-          v-if="book.page_count"
-          size="small"
-          variant="outlined"
-          data-testid="book-pages"
-        >
-          <v-icon icon="mdi-file-document-outline" size="small" class="mr-1" />
-          {{ book.page_count }} pp
-        </v-chip>
-      </div>
+      <div class="card-content">
+        <!-- Top section: Title + Date -->
+        <div class="card-header">
+          <div class="flex-grow">
+            <h3 class="book-title" data-testid="book-title">{{ book.title }}</h3>
+            <p class="book-author" data-testid="book-author">{{ book.author }}</p>
+          </div>
+          <div class="card-date-badge">
+            <v-icon icon="mdi-calendar-outline" size="small" />
+            <span class="date-text" data-testid="book-date">{{ formatDate(book.completed_at) }}</span>
+          </div>
+        </div>
 
-      <!-- Rating and date -->
-      <div class="d-flex justify-space-between align-center">
-        <div>
-          <div v-if="book.rating" class="d-flex align-center">
+        <!-- Middle section: Rating -->
+        <div v-if="book.rating" class="card-rating-section">
+          <div class="rating-stars">
             <v-rating
               :model-value="book.rating"
               readonly
               density="compact"
-              size="x-small"
+              size="small"
               color="amber"
               active-color="amber"
               data-testid="book-rating"
             />
-            <span class="text-caption text-medium-emphasis ml-2">{{ book.rating }}/5</span>
           </div>
-          <span v-else class="text-caption text-disabled" data-testid="book-rating">Unrated</span>
+          <span class="rating-text">{{ book.rating }}/5</span>
         </div>
-        <span class="text-caption text-disabled" data-testid="book-date">
-          {{ formatDate(book.completed_at) }}
-        </span>
-      </div>
-    </v-card-text>
+        <div v-else>
+          <span class="text-disabled text-sm" data-testid="book-rating">Unrated</span>
+        </div>
 
-    <!-- Actions -->
-    <v-divider />
-    <v-card-actions class="justify-end">
-      <v-btn
-        icon
-        size="small"
-        variant="text"
-        color="primary"
-        aria-label="Edit"
-        data-testid="book-edit"
-        @click="$emit('edit', book)"
-      >
-        <v-icon icon="mdi-pencil" />
-      </v-btn>
-      <v-btn
-        icon
-        size="small"
-        variant="text"
-        color="error"
-        aria-label="Delete"
-        data-testid="book-delete"
-        @click="$emit('delete', book.id)"
-      >
-        <v-icon icon="mdi-delete" />
-      </v-btn>
-    </v-card-actions>
-  </v-card>
+        <!-- Bottom section: Metadata chips -->
+        <div class="card-metadata">
+          <v-chip
+            v-if="book.genre"
+            size="small"
+            color="primary"
+            variant="tonal"
+            data-testid="book-genre"
+          >
+            {{ book.genre }}
+          </v-chip>
+          <v-chip
+            v-if="book.page_count"
+            size="small"
+            variant="outlined"
+            data-testid="book-pages"
+          >
+            <v-icon icon="mdi-file-document-outline" size="x-small" class="mr-1" />
+            {{ book.page_count }} pp
+          </v-chip>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="card-actions">
+        <v-btn
+          icon
+          size="small"
+          variant="flat"
+          color="primary"
+          aria-label="Edit"
+          data-testid="book-edit"
+          @click="$emit('edit', book)"
+        >
+          <v-icon icon="mdi-pencil" />
+        </v-btn>
+        <v-btn
+          icon
+          size="small"
+          variant="flat"
+          color="error"
+          aria-label="Delete"
+          data-testid="book-delete"
+          @click="$emit('delete', book.id)"
+        >
+          <v-icon icon="mdi-trash-can-outline" />
+        </v-btn>
+      </div>
+    </v-card>
+  </div>
 </template>
 
 <style scoped>
+.book-card-wrapper {
+  display: flex;
+  height: 100%;
+}
+
 .book-card {
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
+  width: 100%;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  background: rgb(var(--v-theme-surface));
+  border-radius: 12px;
 }
 
 .book-card:hover {
-  elevation: 4;
+  elevation: 8;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.card-accent-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #1e40af 0%, #7c3aed 100%);
+  flex-shrink: 0;
+}
+
+.card-content {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.book-title {
+  margin: 0 0 4px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--v-theme-on-surface);
+}
+
+.book-author {
+  margin: 0;
+  font-size: 14px;
+  color: var(--v-theme-on-surface-variant);
+}
+
+.card-date-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(var(--v-theme-primary-rgb), 0.1);
+  border-radius: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.date-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--v-theme-primary);
+}
+
+.card-rating-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.rating-stars {
+  display: flex;
+}
+
+.rating-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--v-theme-on-surface-variant);
+}
+
+.card-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface-rgb), 0.12);
+  justify-content: flex-end;
+  background: rgba(var(--v-theme-on-surface-rgb), 0.02);
+}
+
+/* Dark mode adjustments */
+:global(.v-theme--dark) .book-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+:global(.v-theme--dark) .book-card:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 </style>

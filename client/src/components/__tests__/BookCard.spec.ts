@@ -42,7 +42,8 @@ describe('BookCard', () => {
   it('renders Unrated and no v-rating for null rating', () => {
     const wrapper = mountWithVuetify(BookCard, { props: { book: { ...baseBook, rating: null } } })
     expect(wrapper.findComponent({ name: 'VRating' }).exists()).toBe(false)
-    expect(wrapper.find('[data-testid="book-rating"]').text()).toContain('Unrated')
+    const ratingElement = wrapper.findAll('[data-testid="book-rating"]').find(el => el.text().includes('Unrated'))
+    expect(ratingElement).toBeDefined()
   })
 
   it('renders — for null completion date', () => {
