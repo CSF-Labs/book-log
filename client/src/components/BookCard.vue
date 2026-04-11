@@ -213,12 +213,4 @@ function formatDate(d: string | null) {
   background: rgba(var(--v-theme-on-surface-rgb), 0.02);
 }
 
-/* Dark mode adjustments */
-:global(.v-theme--dark) .book-card {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-:global(.v-theme--dark) .book-card:hover {
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-}
 </style>
