@@ -1,6 +1,6 @@
 import { buildApp, buildDb } from './app.js'
 
-const PORT = parseInt(process.env.PORT || '4200')
+const PORT = parseInt(process.env.PORT || '4040')
 const DB_PATH = process.env.DB_PATH || new URL('../../data/books.db', import.meta.url).pathname
 
 const db = buildDb(DB_PATH)

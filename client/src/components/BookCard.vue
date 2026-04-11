@@ -13,30 +13,71 @@ function formatDate(d: string | null) {
     year: 'numeric', month: 'short', day: 'numeric'
   })
 }
-
-function stars(r: number | null) {
-  if (!r) return '—'
-  return '★'.repeat(r) + '☆'.repeat(5 - r)
-}
 </script>
 
 <template>
-  <div class="book-card">
-    <div class="book-main">
-      <div class="book-title">{{ book.title }}</div>
-      <div class="book-author">{{ book.author }}</div>
-      <div class="book-meta">
-        <span v-if="book.genre" class="tag">{{ book.genre }}</span>
-        <span v-if="book.page_count" class="pages">{{ book.page_count }} pp</span>
-      </div>
-    </div>
-    <div class="book-right">
-      <div class="book-date">{{ formatDate(book.completed_at) }}</div>
-      <div class="book-rating" :title="`${book.rating ?? 0}/5`">{{ stars(book.rating) }}</div>
-      <div class="book-actions">
-        <button class="btn-icon" title="Edit" @click="$emit('edit', book)">✏️</button>
-        <button class="btn-icon" title="Delete" @click="$emit('delete', book.id)">🗑️</button>
-      </div>
-    </div>
-  </div>
+  <v-card variant="outlined" data-testid="book-card">
+    <v-card-item>
+      <v-card-title data-testid="book-title">{{ book.title }}</v-card-title>
+      <v-card-subtitle data-testid="book-author">{{ book.author }}</v-card-subtitle>
+      <template #append>
+        <div class="d-flex flex-column align-end ga-1">
+          <span class="text-caption text-medium-emphasis" data-testid="book-date">
+            {{ formatDate(book.completed_at) }}
+          </span>
+          <v-rating
+            v-if="book.rating"
+            :model-value="book.rating"
+            readonly
+            density="compact"
+            size="small"
+            color="amber"
+            active-color="amber"
+            data-testid="book-rating"
+          />
+          <span v-else class="text-caption text-medium-emphasis" data-testid="book-rating">—</span>
+        </div>
+      </template>
+    </v-card-item>
+
+    <v-card-text v-if="book.genre || book.page_count" class="d-flex ga-2 align-center pt-0">
+      <v-chip
+        v-if="book.genre"
+        size="small"
+        color="primary"
+        variant="tonal"
+        data-testid="book-genre"
+      >
+        {{ book.genre }}
+      </v-chip>
+      <span
+        v-if="book.page_count"
+        class="text-caption text-medium-emphasis"
+        data-testid="book-pages"
+      >
+        {{ book.page_count }} pp
+      </span>
+    </v-card-text>
+
+    <v-card-actions class="justify-end">
+      <v-btn
+        icon="mdi-pencil"
+        variant="text"
+        size="small"
+        density="comfortable"
+        aria-label="Edit"
+        data-testid="book-edit"
+        @click="$emit('edit', book)"
+      />
+      <v-btn
+        icon="mdi-delete"
+        variant="text"
+        size="small"
+        density="comfortable"
+        aria-label="Delete"
+        data-testid="book-delete"
+        @click="$emit('delete', book.id)"
+      />
+    </v-card-actions>
+  </v-card>
 </template>

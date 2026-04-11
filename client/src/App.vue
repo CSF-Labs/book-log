@@ -50,35 +50,80 @@ function startEdit(book: Book) {
 </script>
 
 <template>
-  <div class="app">
-    <header class="app-header">
-      <h1>📚 Book Log</h1>
-      <button v-if="!showForm && !editingBook" class="btn-primary" @click="showForm = true">
-        + Add book
-      </button>
-    </header>
+  <v-app>
+    <v-app-bar color="primary" density="compact">
+      <v-app-bar-title>
+        <v-icon icon="mdi-book-open-page-variant" class="mr-2" />
+        Book Log
+      </v-app-bar-title>
+      <v-spacer />
+      <v-btn
+        v-if="!showForm && !editingBook"
+        prepend-icon="mdi-plus"
+        variant="tonal"
+        data-testid="add-book-btn"
+        @click="showForm = true"
+      >
+        Add book
+      </v-btn>
+    </v-app-bar>
 
-    <main class="app-main">
-      <div v-if="actionError" class="error-banner">{{ actionError }}</div>
+    <v-main>
+      <v-container max-width="860">
+        <v-alert
+          v-if="actionError"
+          type="error"
+          variant="tonal"
+          closable
+          class="mb-4"
+          data-testid="action-error"
+          @click:close="actionError = null"
+        >
+          {{ actionError }}
+        </v-alert>
 
-      <section v-if="showForm" class="form-section">
-        <h2>Add a book</h2>
-        <BookForm @submit="handleAdd" @cancel="showForm = false" />
-        <button class="btn-ghost mt-sm" @click="showForm = false">Cancel</button>
-      </section>
+        <v-card v-if="showForm" class="mb-4" data-testid="add-form-section">
+          <v-card-title>Add a book</v-card-title>
+          <v-card-text>
+            <BookForm @submit="handleAdd" @cancel="showForm = false" />
+          </v-card-text>
+          <v-card-actions>
+            <v-btn variant="text" @click="showForm = false">Cancel</v-btn>
+          </v-card-actions>
+        </v-card>
 
-      <section v-if="editingBook" class="form-section">
-        <h2>Edit book</h2>
-        <BookForm :editing="editingBook" @submit="handleEdit" @cancel="editingBook = null" />
-      </section>
+        <v-card v-if="editingBook" class="mb-4" data-testid="edit-form-section">
+          <v-card-title>Edit book</v-card-title>
+          <v-card-text>
+            <BookForm
+              :editing="editingBook"
+              @submit="handleEdit"
+              @cancel="editingBook = null"
+            />
+          </v-card-text>
+        </v-card>
 
-      <section class="list-section">
-        <div v-if="store.loading" class="status">Loading…</div>
-        <div v-else-if="store.error" class="error-banner">{{ store.error }}</div>
-        <div v-else-if="store.books.length === 0" class="status">
-          No books yet. Add your first one!
+        <div v-if="store.loading" class="d-flex justify-center py-8" data-testid="loading">
+          <v-progress-circular indeterminate color="primary" />
         </div>
-        <div v-else class="book-list">
+        <v-alert
+          v-else-if="store.error"
+          type="error"
+          variant="tonal"
+          data-testid="store-error"
+        >
+          {{ store.error }}
+        </v-alert>
+        <v-alert
+          v-else-if="store.books.length === 0"
+          type="info"
+          variant="tonal"
+          icon="mdi-book-open-blank-variant"
+          data-testid="empty-state"
+        >
+          No books yet. Add your first one!
+        </v-alert>
+        <div v-else class="d-flex flex-column ga-2" data-testid="book-list">
           <BookCard
             v-for="book in store.books"
             :key="book.id"
@@ -87,7 +132,7 @@ function startEdit(book: Book) {
             @delete="handleDelete"
           />
         </div>
-      </section>
-    </main>
-  </div>
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
