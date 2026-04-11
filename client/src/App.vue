@@ -68,69 +68,75 @@ function startEdit(book: Book) {
       </v-btn>
     </v-app-bar>
 
-    <v-main>
-      <v-container max-width="860">
+    <v-main class="bg-surface">
+      <v-container max-width="1000" class="py-8">
         <v-alert
           v-if="actionError"
           type="error"
           variant="tonal"
           closable
-          class="mb-4"
+          icon="mdi-alert-circle"
+          class="mb-6"
           data-testid="action-error"
           @click:close="actionError = null"
         >
           {{ actionError }}
         </v-alert>
 
-        <v-card v-if="showForm" class="mb-4" data-testid="add-form-section">
-          <v-card-title>Add a book</v-card-title>
-          <v-card-text>
-            <BookForm @submit="handleAdd" @cancel="showForm = false" />
-          </v-card-text>
-          <v-card-actions>
-            <v-btn variant="text" @click="showForm = false">Cancel</v-btn>
-          </v-card-actions>
-        </v-card>
+        <v-row v-if="showForm || editingBook" class="mb-6">
+          <v-col cols="12" md="8" offset-md="2">
+            <v-card elevation="2" data-testid="add-form-section">
+              <v-card-title class="pb-2">
+                <v-icon icon="mdi-plus-circle" class="mr-2" />
+                {{ editingBook ? 'Edit book' : 'Add a book' }}
+              </v-card-title>
+              <v-divider />
+              <v-card-text class="pt-6">
+                <BookForm
+                  :editing="editingBook || undefined"
+                  @submit="editingBook ? handleEdit($event) : handleAdd($event)"
+                  @cancel="editingBook = null; showForm = false"
+                />
+              </v-card-text>
+            </v-card>
+          </v-col>
+        </v-row>
 
-        <v-card v-if="editingBook" class="mb-4" data-testid="edit-form-section">
-          <v-card-title>Edit book</v-card-title>
-          <v-card-text>
-            <BookForm
-              :editing="editingBook"
-              @submit="handleEdit"
-              @cancel="editingBook = null"
-            />
-          </v-card-text>
-        </v-card>
-
-        <div v-if="store.loading" class="d-flex justify-center py-8" data-testid="loading">
-          <v-progress-circular indeterminate color="primary" />
+        <div v-if="store.loading" class="d-flex justify-center py-16" data-testid="loading">
+          <div class="text-center">
+            <v-progress-circular indeterminate color="primary" size="64" />
+            <p class="mt-4 text-subtitle-2">Loading your books...</p>
+          </div>
         </div>
         <v-alert
           v-else-if="store.error"
           type="error"
           variant="tonal"
+          icon="mdi-alert-circle"
+          title="Error loading books"
           data-testid="store-error"
         >
           {{ store.error }}
         </v-alert>
-        <v-alert
-          v-else-if="store.books.length === 0"
-          type="info"
-          variant="tonal"
-          icon="mdi-book-open-blank-variant"
-          data-testid="empty-state"
-        >
-          No books yet. Add your first one!
-        </v-alert>
-        <div v-else class="d-flex flex-column ga-2" data-testid="book-list">
-          <BookCard
-            v-for="book in store.books"
-            :key="book.id"
-            :book="book"
-            @edit="startEdit"
-            @delete="handleDelete"
-          />
+        <div v-else-if="store.books.length === 0" class="text-center py-16">
+          <v-icon icon="mdi-book-open-blank-variant" size="80" color="disabled" />
+          <h2 class="mt-4 text-h6">No books yet</h2>
+          <p class="text-medium-emphasis">Click "Add book" in the header to start tracking your reading</p>
+        </div>
+        <div v-else>
+          <div class="mb-4 d-flex align-center">
+            <h2 class="text-h6">Your Books ({{ store.books.length }})</h2>
+            <v-spacer />
+          </div>
+          <div class="d-grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem" data-testid="book-list">
+            <BookCard
+              v-for="book in store.books"
+              :key="book.id"
+              :book="book"
+              @edit="startEdit"
+              @delete="handleDelete"
+            />
+          </div>
         </div>
       </v-container>
     </v-main>
