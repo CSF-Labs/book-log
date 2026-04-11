@@ -52,66 +52,97 @@ function handleSubmit() {
 
 <template>
   <v-form data-testid="book-form" @submit.prevent="handleSubmit">
-    <v-row dense>
-      <v-col cols="12" sm="6">
+    <v-row dense class="mb-4">
+      <v-col cols="12">
         <v-text-field
           v-model="form.title"
-          label="Title"
+          label="Book Title"
+          placeholder="e.g. Dune"
+          variant="outlined"
           required
-          :rules="[v => !!v || 'Required']"
-          placeholder="Book title"
+          :rules="[v => !!v || 'Title is required']"
+          prepend-inner-icon="mdi-book"
           data-testid="field-title"
         />
       </v-col>
-      <v-col cols="12" sm="6">
+    </v-row>
+
+    <v-row dense class="mb-4">
+      <v-col cols="12">
         <v-text-field
           v-model="form.author"
           label="Author"
+          placeholder="e.g. Frank Herbert"
+          variant="outlined"
           required
-          :rules="[v => !!v || 'Required']"
-          placeholder="Author name"
+          :rules="[v => !!v || 'Author is required']"
+          prepend-inner-icon="mdi-pen"
           data-testid="field-author"
         />
       </v-col>
     </v-row>
-    <v-row dense>
-      <v-col cols="6" sm="3">
+
+    <v-row dense class="mb-4">
+      <v-col cols="12" sm="6">
         <v-text-field
           v-model="form.completed_at"
           type="date"
           label="Date Completed"
+          variant="outlined"
+          prepend-inner-icon="mdi-calendar"
           data-testid="field-date"
         />
       </v-col>
-      <v-col cols="6" sm="3">
+      <v-col cols="12" sm="6">
         <v-text-field
           v-model="form.rating"
           type="number"
           min="1"
           max="5"
           label="Rating (1–5)"
+          variant="outlined"
+          placeholder="e.g. 5"
+          prepend-inner-icon="mdi-star"
           data-testid="field-rating"
         />
       </v-col>
-      <v-col cols="6" sm="3">
+    </v-row>
+
+    <v-row dense class="mb-6">
+      <v-col cols="12" sm="6">
         <v-text-field
           v-model="form.page_count"
           type="number"
           min="1"
           label="Pages"
+          variant="outlined"
+          placeholder="e.g. 412"
+          prepend-inner-icon="mdi-file-document"
           data-testid="field-pages"
         />
       </v-col>
-      <v-col cols="6" sm="3">
+      <v-col cols="12" sm="6">
         <v-text-field
           v-model="form.genre"
           label="Genre"
-          placeholder="e.g. Fiction"
+          placeholder="e.g. Science Fiction"
+          variant="outlined"
+          prepend-inner-icon="mdi-tag-multiple"
           data-testid="field-genre"
         />
       </v-col>
     </v-row>
-    <div class="d-flex ga-2 mt-2">
+
+    <div class="d-flex gap-2 justify-end">
+      <v-btn
+        v-if="editing"
+        variant="text"
+        color="default"
+        data-testid="form-cancel"
+        @click="emit('cancel')"
+      >
+        Cancel
+      </v-btn>
       <v-btn
         type="submit"
         color="primary"
@@ -120,14 +151,6 @@ function handleSubmit() {
         data-testid="form-submit"
       >
         {{ editing ? 'Save changes' : 'Add book' }}
-      </v-btn>
-      <v-btn
-        v-if="editing"
-        variant="text"
-        data-testid="form-cancel"
-        @click="emit('cancel')"
-      >
-        Cancel
       </v-btn>
     </div>
   </v-form>
