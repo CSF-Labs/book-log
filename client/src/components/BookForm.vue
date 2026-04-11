@@ -56,7 +56,7 @@ function handleSubmit() {
       <v-col cols="12">
         <v-text-field
           v-model="form.title"
-          label="Book Title"
+          label="Book Title *"
           placeholder="e.g. Dune"
           variant="outlined"
           required
@@ -71,7 +71,7 @@ function handleSubmit() {
       <v-col cols="12">
         <v-text-field
           v-model="form.author"
-          label="Author"
+          label="Author *"
           placeholder="e.g. Frank Herbert"
           variant="outlined"
           required
