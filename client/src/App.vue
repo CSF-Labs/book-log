@@ -91,7 +91,7 @@ function startEdit(book: Book) {
           @update:model-value="(val) => { if (!val) editingBook = null }"
         >
           <v-card elevation="3" class="form-card">
-            <v-card-title class="pb-3">
+            <v-card-title class="pt-6 pb-3">
               <v-icon icon="mdi-plus-circle" class="mr-2" size="28" />
               {{ editingBook ? 'Edit book' : 'Add a book' }}
             </v-card-title>
