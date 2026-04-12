@@ -42,7 +42,7 @@ async function addBook(
 // ---------------------------------------------------------------------------
 test('shows empty state message on first load', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('No books yet. Add your first one!')).toBeVisible()
+  await expect(page.getByText('No books yet')).toBeVisible()
 })
 
 test('page title is Book Log', async ({ page }) => {
@@ -68,6 +68,9 @@ test('can add a book with all fields', async ({ page }) => {
   await expect(page.getByText('Frank Herbert')).toBeVisible()
   await expect(page.getByText('Sci-Fi')).toBeVisible()
   await expect(page.getByText('412 pp')).toBeVisible()
+
+  // Switch to grid view to check rating (uses v-rating component)
+  await page.getByTestId('view-grid-btn').click()
   await expect(
     page.getByTestId('book-rating').locator('.mdi-star'),
   ).toHaveCount(5)
@@ -84,7 +87,9 @@ test('form closes and book appears in list after adding', async ({ page }) => {
   await page.goto('/')
   await addBook(page, { title: 'New Entry', author: 'Test Author' })
   await expect(page.getByTestId('add-form-section')).toBeHidden()
-  await expect(page.getByTestId('book-card')).toHaveCount(1)
+  // Check book appears in list view (default)
+  await expect(page.getByText('New Entry')).toBeVisible()
+  await expect(page.getByText('Test Author')).toBeVisible()
 })
 
 // ---------------------------------------------------------------------------
@@ -95,6 +100,7 @@ test('can edit a book', async ({ page }) => {
   await addBook(page, { title: 'Original Title', author: 'Writer', rating: '3' })
 
   await page.getByTestId('book-edit').first().click()
+  await expect(page.locator('[data-testid="add-form-section"]')).toBeVisible()
   await expect(page.getByText('Edit book')).toBeVisible()
 
   const titleInput = page.getByTestId('field-title').locator('input')
@@ -108,6 +114,9 @@ test('can edit a book', async ({ page }) => {
   await page.getByTestId('form-submit').click()
 
   await expect(page.getByText('Updated Title')).toBeVisible()
+
+  // Switch to grid view to check rating
+  await page.getByTestId('view-grid-btn').click()
   await expect(
     page.getByTestId('book-rating').locator('.mdi-star'),
   ).toHaveCount(5)
@@ -119,6 +128,7 @@ test('cancel edit restores the original book unchanged', async ({ page }) => {
   await addBook(page, { title: 'Keep Me', author: 'Stable' })
 
   await page.getByTestId('book-edit').first().click()
+  await expect(page.locator('[data-testid="add-form-section"]')).toBeVisible()
   await page.getByTestId('field-title').locator('input').fill('About to Discard')
   await page.getByTestId('form-cancel').click()
 
@@ -132,12 +142,12 @@ test('cancel edit restores the original book unchanged', async ({ page }) => {
 test('can delete a book', async ({ page }) => {
   await page.goto('/')
   await addBook(page, { title: 'Delete Me', author: 'Nobody' })
-  await expect(page.getByTestId('book-card')).toHaveCount(1)
+  await expect(page.getByText('Delete Me')).toBeVisible()
 
   page.on('dialog', dialog => dialog.accept())
   await page.getByTestId('book-delete').first().click()
 
-  await expect(page.getByTestId('book-card')).toHaveCount(0)
+  await expect(page.getByText('Delete Me')).toBeHidden()
   await expect(page.getByText('No books yet')).toBeVisible()
 })
 

@@ -4,11 +4,13 @@ import { useBooksStore } from '@/stores/books'
 import type { Book, BookInput } from '@/stores/books'
 import BookForm from '@/components/BookForm.vue'
 import BookCard from '@/components/BookCard.vue'
+import BookList from '@/components/BookList.vue'
 
 const store = useBooksStore()
 const editingBook = ref<Book | null>(null)
 const showForm = ref(false)
 const actionError = ref<string | null>(null)
+const viewMode = ref<'grid' | 'list'>('list')
 
 onMounted(() => store.fetchBooks())
 
@@ -28,6 +30,7 @@ async function handleEdit(data: BookInput) {
   try {
     await store.updateBook(editingBook.value.id, data)
     editingBook.value = null
+    showForm.value = false
   } catch {
     actionError.value = 'Failed to update book'
   }
@@ -45,7 +48,7 @@ async function handleDelete(id: number) {
 
 function startEdit(book: Book) {
   editingBook.value = book
-  showForm.value = false
+  showForm.value = true
 }
 </script>
 
@@ -130,12 +133,28 @@ function startEdit(book: Book) {
         <div v-else class="books-section">
           <div class="books-header">
             <h2 class="text-h5 font-weight-600">Your Library</h2>
-            <v-chip variant="outlined" size="small" label>
-              <v-icon icon="mdi-library" size="small" start />
-              {{ store.books.length }} {{ store.books.length === 1 ? 'book' : 'books' }}
-            </v-chip>
+            <div class="books-header-actions">
+              <v-chip variant="outlined" size="small" label>
+                <v-icon icon="mdi-library" size="small" start />
+                {{ store.books.length }} {{ store.books.length === 1 ? 'book' : 'books' }}
+              </v-chip>
+              <v-btn-group divided variant="outlined" size="small">
+                <v-btn
+                  :active="viewMode === 'grid'"
+                  icon="mdi-view-grid"
+                  data-testid="view-grid-btn"
+                  @click="viewMode = 'grid'"
+                />
+                <v-btn
+                  :active="viewMode === 'list'"
+                  icon="mdi-view-list"
+                  data-testid="view-list-btn"
+                  @click="viewMode = 'list'"
+                />
+              </v-btn-group>
+            </div>
           </div>
-          <div class="books-grid" data-testid="book-list">
+          <div v-if="viewMode === 'grid'" class="books-grid" data-testid="book-list">
             <BookCard
               v-for="book in store.books"
               :key="book.id"
@@ -144,6 +163,13 @@ function startEdit(book: Book) {
               @delete="handleDelete"
             />
           </div>
+          <BookList
+            v-if="viewMode === 'list'"
+            :books="store.books"
+            data-testid="book-list"
+            @edit="startEdit"
+            @delete="handleDelete"
+          />
         </div>
       </v-container>
     </div>
@@ -176,10 +202,16 @@ function startEdit(book: Book) {
 .books-header {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
   margin-bottom: 32px;
   padding-bottom: 16px;
   border-bottom: 2px solid rgba(var(--v-theme-primary-rgb), 0.1);
+}
+
+.books-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .books-grid {
