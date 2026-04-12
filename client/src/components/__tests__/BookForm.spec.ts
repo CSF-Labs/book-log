@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { mountWithVuetify } from '@/test/mountWithVuetify'
 import BookForm from '../BookForm.vue'
-import type { Book } from '@/stores/books'
+import type { IBook } from '@/models/IBook'
 
-const editBook: Book = {
+const editBook: IBook = {
   id: 7,
   title: 'Dune',
   author: 'Frank Herbert',

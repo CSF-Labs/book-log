@@ -1,30 +1,37 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import * as booksService from '../services/books'
+import type { IBook } from '../models/IBook'
+import type { IBookInput } from '../models/IBookInput'
 
-export interface Book {
-  id: number
-  title: string
-  author: string
-  completed_at: string | null
-  rating: number | null
-  page_count: number | null
-  genre: string | null
-  created_at: string
-}
-
-export type BookInput = Omit<Book, 'id' | 'created_at'>
-
+/**
+ * Pinia store for managing books state and reactive data.
+ *
+ * Handles all book-related state (books array, loading, error) and provides
+ * actions that call the books service to interact with the backend, then update
+ * the reactive state accordingly.
+ */
 export const useBooksStore = defineStore('books', () => {
-  const books = ref<Book[]>([])
+  /** @type {Ref<IBook[]>} Array of all books */
+  const books = ref<IBook[]>([])
+
+  /** @type {Ref<boolean>} Whether a request is in flight */
   const loading = ref(false)
+
+  /** @type {Ref<string | null>} Error message, if any request failed */
   const error = ref<string | null>(null)
 
+  /**
+   * Fetches all books from the backend and updates the books array.
+   *
+   * @async
+   * @returns {Promise<void>}
+   */
   async function fetchBooks() {
     loading.value = true
     error.value = null
     try {
-      const res = await fetch('/api/books')
-      books.value = await res.json()
+      books.value = await booksService.getBooks()
     } catch {
       error.value = 'Failed to load books'
     } finally {
@@ -32,43 +39,63 @@ export const useBooksStore = defineStore('books', () => {
     }
   }
 
-  async function addBook(input: BookInput) {
-    const res = await fetch('/api/books', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input)
-    })
-    if (!res.ok) throw new Error('Failed to add book')
-    const book: Book = await res.json()
+  /**
+   * Creates a new book via the service and updates the local books array.
+   *
+   * @async
+   * @param {IBookInput} input - The book data to create
+   * @returns {Promise<IBook>} The created book
+   * @throws {Error} If the service call fails
+   */
+  async function addBook(input: IBookInput) {
+    const book = await booksService.createBook(input)
     books.value.unshift(book)
     books.value.sort(sortFn)
     return book
   }
 
-  async function updateBook(id: number, updates: Partial<BookInput>) {
-    const res = await fetch(`/api/books/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates)
-    })
-    if (!res.ok) throw new Error('Failed to update book')
-    const updated: Book = await res.json()
+  /**
+   * Updates an existing book via the service and updates the local books array.
+   *
+   * @async
+   * @param {number} id - The book id to update
+   * @param {Partial<IBookInput>} updates - Partial book data to update
+   * @returns {Promise<IBook>} The updated book
+   * @throws {Error} If the service call fails
+   */
+  async function updateBook(id: number, updates: Partial<IBookInput>) {
+    const updated = await booksService.updateBook(id, updates)
     const idx = books.value.findIndex(b => b.id === id)
     if (idx !== -1) books.value[idx] = updated
     books.value.sort(sortFn)
     return updated
   }
 
+  /**
+   * Deletes a book via the service and removes it from the local books array.
+   *
+   * @async
+   * @param {number} id - The book id to delete
+   * @returns {Promise<void>}
+   * @throws {Error} If the service call fails
+   */
   async function deleteBook(id: number) {
-    const res = await fetch(`/api/books/${id}`, { method: 'DELETE' })
-    if (!res.ok) throw new Error('Failed to delete book')
+    await booksService.deleteBook(id)
     books.value = books.value.filter(b => b.id !== id)
   }
 
   return { books, loading, error, fetchBooks, addBook, updateBook, deleteBook }
 })
 
-function sortFn(a: Book, b: Book): number {
+/**
+ * Client-side sort function for the books array.
+ * Sorts by completed status (completed last), then by date (newest first).
+ *
+ * @param {IBook} a - First book
+ * @param {IBook} b - Second book
+ * @returns {number} Sort comparison result
+ */
+function sortFn(a: IBook, b: IBook): number {
   if (!a.completed_at && b.completed_at) return 1
   if (a.completed_at && !b.completed_at) return -1
   if (!a.completed_at && !b.completed_at) return b.created_at.localeCompare(a.created_at)

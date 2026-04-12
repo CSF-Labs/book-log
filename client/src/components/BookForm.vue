@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { Book, BookInput } from '@/stores/books'
+import type { IBook } from '@/models/IBook'
+import type { IBookInput } from '@/models/IBookInput'
 
 const props = defineProps<{
-  editing?: Book | null
+  editing?: IBook | null
 }>()
 
 const emit = defineEmits<{
-  submit: [data: BookInput]
+  submit: [data: IBookInput]
   cancel: []
 }>()
 
-const blank = (): BookInput => ({
+const blank = (): IBookInput => ({
   title: '',
   author: '',
   completed_at: null,
@@ -20,7 +21,7 @@ const blank = (): BookInput => ({
   genre: null
 })
 
-const form = ref<BookInput>(blank())
+const form = ref<IBookInput>(blank())
 
 watch(() => props.editing, (book) => {
   if (book) {
@@ -38,7 +39,7 @@ watch(() => props.editing, (book) => {
 }, { immediate: true })
 
 function handleSubmit() {
-  const data: BookInput = {
+  const data: IBookInput = {
     ...form.value,
     completed_at: form.value.completed_at || null,
     rating: form.value.rating ? Number(form.value.rating) : null,

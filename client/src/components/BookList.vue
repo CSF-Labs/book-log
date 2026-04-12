@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { Book } from '@/stores/books'
+import type { IBook } from '@/models/IBook'
 
 defineProps<{
-  books: Book[]
+  books: IBook[]
 }>()
 
 defineEmits<{
-  edit: [book: Book]
+  edit: [book: IBook]
   delete: [id: number]
 }>()
 
