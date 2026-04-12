@@ -10,7 +10,7 @@ const store = useBooksStore()
 const editingBook = ref<Book | null>(null)
 const showForm = ref(false)
 const actionError = ref<string | null>(null)
-const viewMode = ref<'grid' | 'list'>('grid')
+const viewMode = ref<'grid' | 'list'>('list')
 
 onMounted(() => store.fetchBooks())
 
