@@ -152,6 +152,15 @@ function startEdit(book: IBook) {
         <div class="books-header">
           <h2 class="text-h5 font-weight-600">Your Library</h2>
           <div class="books-header-actions">
+            <v-btn
+              prepend-icon="mdi-plus"
+              variant="tonal"
+              size="small"
+              data-testid="add-book-btn"
+              @click="showForm = true; editingBook = null"
+            >
+              Add book
+            </v-btn>
             <v-chip variant="outlined" size="small" label>
               <v-icon icon="mdi-library" size="small" start />
               {{ store.books.length }} {{ store.books.length === 1 ? 'book' : 'books' }}
@@ -190,15 +199,6 @@ function startEdit(book: IBook) {
         />
       </div>
     </v-container>
-
-    <!-- Add book FAB -->
-    <v-fab
-      icon="mdi-plus"
-      location="bottom end"
-      appearance="elevated"
-      @click="showForm = true; editingBook = null"
-      data-testid="add-book-btn"
-    />
   </div>
 </template>
 
