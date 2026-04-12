@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { Book } from '@/stores/books'
+import type { IBook } from '@/models/IBook'
 
-defineProps<{ book: Book }>()
+defineProps<{ book: IBook }>()
 defineEmits<{
-  edit: [book: Book]
+  edit: [book: IBook]
   delete: [id: number]
 }>()
 
-function formatDate(d: string | null) {
+function formatDate(d: string | null): string {
   if (!d) return '—'
   return new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
     year: 'numeric', month: 'short', day: 'numeric'
