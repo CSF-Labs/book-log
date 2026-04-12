@@ -98,21 +98,21 @@ function stars(r: number | null) {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 16px;
+  padding: 18px;
   background: white;
-  border: 1px solid rgba(var(--v-theme-primary-rgb), 0.15);
-  border-left: 4px solid rgba(var(--v-theme-primary-rgb), 0.4);
-  border-radius: 8px;
+  border: 1.5px solid rgba(var(--v-theme-primary-rgb), 0.2);
+  border-left: 5px solid var(--v-theme-primary);
+  border-radius: 10px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .list-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  border-color: rgba(var(--v-theme-primary-rgb), 0.25);
-  border-left-color: rgba(var(--v-theme-primary-rgb), 0.6);
-  transform: translateY(-2px);
-  background: rgba(var(--v-theme-primary-rgb), 0.01);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  border-color: rgba(var(--v-theme-primary-rgb), 0.35);
+  border-left-color: var(--v-theme-primary);
+  transform: translateY(-3px);
+  background: rgba(var(--v-theme-primary-rgb), 0.02);
 }
 
 .item-content {
