@@ -27,7 +27,7 @@ export const useBooksStore = defineStore('books', () => {
    * @async
    * @returns {Promise<void>}
    */
-  async function fetchBooks() {
+  async function fetchBooks(): Promise<void> {
     loading.value = true
     error.value = null
     try {
@@ -47,7 +47,7 @@ export const useBooksStore = defineStore('books', () => {
    * @returns {Promise<IBook>} The created book
    * @throws {Error} If the service call fails
    */
-  async function addBook(input: IBookInput) {
+  async function addBook(input: IBookInput): Promise<IBook> {
     const book = await booksService.createBook(input)
     books.value.unshift(book)
     books.value.sort(sortFn)
@@ -63,7 +63,7 @@ export const useBooksStore = defineStore('books', () => {
    * @returns {Promise<IBook>} The updated book
    * @throws {Error} If the service call fails
    */
-  async function updateBook(id: number, updates: Partial<IBookInput>) {
+  async function updateBook(id: number, updates: Partial<IBookInput>): Promise<IBook> {
     const updated = await booksService.updateBook(id, updates)
     const idx = books.value.findIndex(b => b.id === id)
     if (idx !== -1) books.value[idx] = updated
@@ -79,7 +79,7 @@ export const useBooksStore = defineStore('books', () => {
    * @returns {Promise<void>}
    * @throws {Error} If the service call fails
    */
-  async function deleteBook(id: number) {
+  async function deleteBook(id: number): Promise<void> {
     await booksService.deleteBook(id)
     books.value = books.value.filter(b => b.id !== id)
   }

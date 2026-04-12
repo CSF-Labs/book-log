@@ -30,7 +30,7 @@ onMounted(() => store.fetchBooks())
  * @param {IBookInput} data - The book data to add
  * @returns {Promise<void>}
  */
-async function handleAdd(data: IBookInput) {
+async function handleAdd(data: IBookInput): Promise<void> {
   actionError.value = null
   try {
     await store.addBook(data)
@@ -47,7 +47,7 @@ async function handleAdd(data: IBookInput) {
  * @param {IBookInput} data - The updated book data
  * @returns {Promise<void>}
  */
-async function handleEdit(data: IBookInput) {
+async function handleEdit(data: IBookInput): Promise<void> {
   if (!editingBook.value) return
   actionError.value = null
   try {
@@ -66,7 +66,7 @@ async function handleEdit(data: IBookInput) {
  * @param {number} id - The book id to delete
  * @returns {Promise<void>}
  */
-async function handleDelete(id: number) {
+async function handleDelete(id: number): Promise<void> {
   if (!confirm('Delete this book?')) return
   actionError.value = null
   try {
@@ -82,7 +82,7 @@ async function handleDelete(id: number) {
  * @param {IBook} book - The book to edit
  * @returns {void}
  */
-function startEdit(book: IBook) {
+function startEdit(book: IBook): void {
   editingBook.value = book
   showForm.value = true
 }

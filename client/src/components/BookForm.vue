@@ -38,7 +38,7 @@ watch(() => props.editing, (book) => {
   }
 }, { immediate: true })
 
-function handleSubmit() {
+function handleSubmit(): void {
   const data: IBookInput = {
     ...form.value,
     completed_at: form.value.completed_at || null,

@@ -10,14 +10,14 @@ defineEmits<{
   delete: [id: number]
 }>()
 
-function formatDate(d: string | null) {
+function formatDate(d: string | null): string {
   if (!d) return '—'
   return new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
     year: 'numeric', month: 'short', day: 'numeric'
   })
 }
 
-function stars(r: number | null) {
+function stars(r: number | null): string {
   if (!r) return '—'
   return '★'.repeat(r) + '☆'.repeat(5 - r)
 }
