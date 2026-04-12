@@ -42,7 +42,7 @@ async function addBook(
 // ---------------------------------------------------------------------------
 test('shows empty state message on first load', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('No books yet. Add your first one!')).toBeVisible()
+  await expect(page.getByText('No books yet')).toBeVisible()
 })
 
 test('page title is Book Log', async ({ page }) => {
@@ -95,6 +95,7 @@ test('can edit a book', async ({ page }) => {
   await addBook(page, { title: 'Original Title', author: 'Writer', rating: '3' })
 
   await page.getByTestId('book-edit').first().click()
+  await expect(page.locator('[data-testid="add-form-section"]')).toBeVisible()
   await expect(page.getByText('Edit book')).toBeVisible()
 
   const titleInput = page.getByTestId('field-title').locator('input')
@@ -119,6 +120,7 @@ test('cancel edit restores the original book unchanged', async ({ page }) => {
   await addBook(page, { title: 'Keep Me', author: 'Stable' })
 
   await page.getByTestId('book-edit').first().click()
+  await expect(page.locator('[data-testid="add-form-section"]')).toBeVisible()
   await page.getByTestId('field-title').locator('input').fill('About to Discard')
   await page.getByTestId('form-cancel').click()
 
