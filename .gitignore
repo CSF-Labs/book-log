@@ -1,5 +1,5 @@
 node_modules/
-data/
+data/*.db
 dist/
 *.log
 .DS_Store
