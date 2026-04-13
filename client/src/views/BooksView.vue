@@ -146,7 +146,17 @@ function startEdit(book: IBook): void {
       <div v-else-if="store.books.length === 0" class="empty-state">
         <v-icon icon="mdi-book-open-blank-variant" size="120" color="disabled" />
         <h2 class="mt-6 text-h5 font-weight-500">No books yet</h2>
-        <p class="mt-3 text-body-2 text-medium-emphasis">Click "Add book" in the header to start tracking your reading</p>
+        <p class="mt-3 text-body-2 text-medium-emphasis">Start tracking your reading</p>
+        <v-btn
+          prepend-icon="mdi-plus"
+          variant="tonal"
+          size="large"
+          class="mt-6"
+          data-testid="add-book-btn"
+          @click="showForm = true; editingBook = null"
+        >
+          Add your first book
+        </v-btn>
       </div>
       <div v-else class="books-section">
         <div class="books-header">
