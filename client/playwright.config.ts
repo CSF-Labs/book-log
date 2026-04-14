@@ -1,7 +1,7 @@
-import process from 'node:process'
-import { defineConfig, devices } from '@playwright/test'
+import process from 'node:process';
+import { defineConfig, devices } from '@playwright/test';
 
-const E2E_PORT = 4210
+const E2E_PORT = 4210;
 
 export default defineConfig({
   testDir: './e2e',
@@ -32,4 +32,4 @@ export default defineConfig({
     stdout: 'pipe',
     stderr: 'pipe',
   },
-})
+});

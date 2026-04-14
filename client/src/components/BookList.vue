@@ -1,25 +1,39 @@
 <script setup lang="ts">
-import type { IBook } from '@/models/IBook'
+import type { IBook } from '@/models/IBook';
 
 defineProps<{
-  books: IBook[]
-}>()
+  books: IBook[];
+}>();
 
 defineEmits<{
-  edit: [book: IBook]
-  delete: [id: number]
-}>()
+  edit: [book: IBook];
+  delete: [id: number];
+}>();
 
+/**
+ * Formats an ISO date string to a readable date display.
+ *
+ * @param {string | null} d - ISO date string or null
+ * @returns {string} Formatted date (e.g. "Jan 15, 2025") or "—" if null
+ */
 function formatDate(d: string | null): string {
-  if (!d) return '—'
+  if (!d) return '—';
   return new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
-    year: 'numeric', month: 'short', day: 'numeric'
-  })
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
+/**
+ * Converts a numeric rating to a star representation.
+ *
+ * @param {number | null} r - Rating from 1-5 or null
+ * @returns {string} Star string with filled (★) and empty (☆) stars, or "—" if null
+ */
 function stars(r: number | null): string {
-  if (!r) return '—'
-  return '★'.repeat(r) + '☆'.repeat(5 - r)
+  if (!r) return '—';
+  return '★'.repeat(r) + '☆'.repeat(5 - r);
 }
 </script>
 
@@ -33,7 +47,9 @@ function stars(r: number | null): string {
             <p class="item-author" data-testid="book-author">by {{ book.author }}</p>
           </div>
           <div class="item-meta">
-            <span class="date-badge" data-testid="book-date">{{ formatDate(book.completed_at) }}</span>
+            <span class="date-badge" data-testid="book-date">{{
+              formatDate(book.completed_at)
+            }}</span>
             <div class="rating-display" data-testid="book-rating">{{ stars(book.rating) }}</div>
           </div>
         </div>
@@ -47,12 +63,7 @@ function stars(r: number | null): string {
           >
             {{ book.genre }}
           </v-chip>
-          <v-chip
-            v-if="book.page_count"
-            size="x-small"
-            variant="outlined"
-            data-testid="book-pages"
-          >
+          <v-chip v-if="book.page_count" size="x-small" variant="outlined" data-testid="book-pages">
             {{ book.page_count }} pp
           </v-chip>
         </div>

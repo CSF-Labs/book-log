@@ -1,6 +1,6 @@
-import 'vuetify/styles'
-import '@mdi/font/css/materialdesignicons.css'
-import { createVuetify } from 'vuetify'
+import 'vuetify/styles';
+import '@mdi/font/css/materialdesignicons.css';
+import { createVuetify } from 'vuetify';
 
 const vuetify = createVuetify({
   icons: {
@@ -24,6 +24,6 @@ const vuetify = createVuetify({
       },
     },
   },
-})
+});
 
-export default vuetify
+export default vuetify;

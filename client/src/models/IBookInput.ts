@@ -1,4 +1,4 @@
-import type { IBook } from './IBook'
+import type { IBook } from './IBook';
 
 /**
  * Input type for creating or updating a book record.
@@ -12,4 +12,4 @@ import type { IBook } from './IBook'
  * @property {number | null} page_count - Total number of pages or null
  * @property {string | null} genre - Book genre or null
  */
-export type IBookInput = Omit<IBook, 'id' | 'created_at'>
+export type IBookInput = Omit<IBook, 'id' | 'created_at'>;

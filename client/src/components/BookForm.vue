@@ -1,53 +1,68 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import type { IBook } from '@/models/IBook'
-import type { IBookInput } from '@/models/IBookInput'
+import { ref, watch, type Ref } from 'vue';
+import type { IBook } from '@/models/IBook';
+import type { IBookInput } from '@/models/IBookInput';
 
 const props = defineProps<{
-  editing?: IBook | null
-}>()
+  editing?: IBook | null;
+}>();
 
 const emit = defineEmits<{
-  submit: [data: IBookInput]
-  cancel: []
-}>()
+  submit: [data: IBookInput];
+  cancel: [];
+}>();
 
+/**
+ * Factory function that creates a blank book input object with all fields empty.
+ *
+ * @returns {IBookInput} A new blank book input object
+ */
 const blank = (): IBookInput => ({
   title: '',
   author: '',
   completed_at: null,
   rating: null,
   page_count: null,
-  genre: null
-})
+  genre: null,
+});
 
-const form = ref<IBookInput>(blank())
+const form: Ref<IBookInput> = ref(blank());
 
-watch(() => props.editing, (book) => {
-  if (book) {
-    form.value = {
-      title: book.title,
-      author: book.author,
-      completed_at: book.completed_at,
-      rating: book.rating,
-      page_count: book.page_count,
-      genre: book.genre
+watch(
+  () => props.editing,
+  (book) => {
+    if (book) {
+      form.value = {
+        title: book.title,
+        author: book.author,
+        completed_at: book.completed_at,
+        rating: book.rating,
+        page_count: book.page_count,
+        genre: book.genre,
+      };
+    } else {
+      form.value = blank();
     }
-  } else {
-    form.value = blank()
-  }
-}, { immediate: true })
+  },
+  { immediate: true },
+);
 
+/**
+ * Handles form submission by normalizing form data and emitting the submit event.
+ * Converts string inputs to appropriate types and resets the form.
+ *
+ * @returns {void}
+ */
 function handleSubmit(): void {
   const data: IBookInput = {
     ...form.value,
     completed_at: form.value.completed_at || null,
     rating: form.value.rating ? Number(form.value.rating) : null,
     page_count: form.value.page_count ? Number(form.value.page_count) : null,
-    genre: form.value.genre || null
-  }
-  emit('submit', data)
-  form.value = blank()
+    genre: form.value.genre || null,
+  };
+  emit('submit', data);
+  form.value = blank();
 }
 </script>
 
@@ -61,7 +76,7 @@ function handleSubmit(): void {
           placeholder="e.g. Dune"
           variant="outlined"
           required
-          :rules="[v => !!v || 'Title is required']"
+          :rules="[(v) => !!v || 'Title is required']"
           prepend-inner-icon="mdi-book"
           data-testid="field-title"
         />
@@ -76,7 +91,7 @@ function handleSubmit(): void {
           placeholder="e.g. Frank Herbert"
           variant="outlined"
           required
-          :rules="[v => !!v || 'Author is required']"
+          :rules="[(v) => !!v || 'Author is required']"
           prepend-inner-icon="mdi-pen"
           data-testid="field-author"
         />
