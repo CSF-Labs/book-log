@@ -1,17 +1,25 @@
 <script setup lang="ts">
-import type { IBook } from '@/models/IBook'
+import type { IBook } from '@/models/IBook';
 
-defineProps<{ book: IBook }>()
+defineProps<{ book: IBook }>();
 defineEmits<{
-  edit: [book: IBook]
-  delete: [id: number]
-}>()
+  edit: [book: IBook];
+  delete: [id: number];
+}>();
 
+/**
+ * Formats an ISO date string to a readable date display.
+ *
+ * @param {string | null} d - ISO date string or null
+ * @returns {string} Formatted date (e.g. "Jan 15, 2025") or "—" if null
+ */
 function formatDate(d: string | null): string {
-  if (!d) return '—'
+  if (!d) return '—';
   return new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
-    year: 'numeric', month: 'short', day: 'numeric'
-  })
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 </script>
 
@@ -30,7 +38,9 @@ function formatDate(d: string | null): string {
           </div>
           <div class="card-date-badge">
             <v-icon icon="mdi-calendar-outline" size="small" />
-            <span class="date-text" data-testid="book-date">{{ formatDate(book.completed_at) }}</span>
+            <span class="date-text" data-testid="book-date">{{
+              formatDate(book.completed_at)
+            }}</span>
           </div>
         </div>
 
@@ -64,12 +74,7 @@ function formatDate(d: string | null): string {
           >
             {{ book.genre }}
           </v-chip>
-          <v-chip
-            v-if="book.page_count"
-            size="small"
-            variant="outlined"
-            data-testid="book-pages"
-          >
+          <v-chip v-if="book.page_count" size="small" variant="outlined" data-testid="book-pages">
             <v-icon icon="mdi-file-document-outline" size="x-small" class="mr-1" />
             {{ book.page_count }} pp
           </v-chip>
@@ -212,5 +217,4 @@ function formatDate(d: string | null): string {
   justify-content: flex-end;
   background: rgba(var(--v-theme-on-surface-rgb), 0.02);
 }
-
 </style>

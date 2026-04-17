@@ -1,5 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 /**
  * Application routes.
@@ -10,9 +10,9 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'books',
-    component: () => import('../views/BooksView.vue')
-  }
-]
+    component: () => import('../views/BooksView.vue'),
+  },
+];
 
 /**
  * Vue Router instance.
@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
  */
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
-})
+  routes,
+});
 
-export default router
+export default router;

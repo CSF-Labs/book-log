@@ -1,8 +1,8 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import * as booksService from '../services/books'
-import type { IBook } from '../models/IBook'
-import type { IBookInput } from '../models/IBookInput'
+import { defineStore } from 'pinia';
+import { ref, type Ref } from 'vue';
+import * as booksService from '../services/books';
+import type { IBook } from '../models/IBook';
+import type { IBookInput } from '../models/IBookInput';
 
 /**
  * Pinia store for managing books state and reactive data.
@@ -13,13 +13,13 @@ import type { IBookInput } from '../models/IBookInput'
  */
 export const useBooksStore = defineStore('books', () => {
   /** @type {Ref<IBook[]>} Array of all books */
-  const books = ref<IBook[]>([])
+  const books: Ref<IBook[]> = ref([]);
 
   /** @type {Ref<boolean>} Whether a request is in flight */
-  const loading = ref(false)
+  const loading = ref(false);
 
   /** @type {Ref<string | null>} Error message, if any request failed */
-  const error = ref<string | null>(null)
+  const error: Ref<string | null> = ref(null);
 
   /**
    * Fetches all books from the backend and updates the books array.
@@ -28,14 +28,14 @@ export const useBooksStore = defineStore('books', () => {
    * @returns {Promise<void>}
    */
   async function fetchBooks(): Promise<void> {
-    loading.value = true
-    error.value = null
+    loading.value = true;
+    error.value = null;
     try {
-      books.value = await booksService.getBooks()
+      books.value = await booksService.getBooks();
     } catch {
-      error.value = 'Failed to load books'
+      error.value = 'Failed to load books';
     } finally {
-      loading.value = false
+      loading.value = false;
     }
   }
 
@@ -48,10 +48,10 @@ export const useBooksStore = defineStore('books', () => {
    * @throws {Error} If the service call fails
    */
   async function addBook(input: IBookInput): Promise<IBook> {
-    const book = await booksService.createBook(input)
-    books.value.unshift(book)
-    books.value.sort(sortFn)
-    return book
+    const book = await booksService.createBook(input);
+    books.value.unshift(book);
+    books.value.sort(sortFn);
+    return book;
   }
 
   /**
@@ -64,11 +64,11 @@ export const useBooksStore = defineStore('books', () => {
    * @throws {Error} If the service call fails
    */
   async function updateBook(id: number, updates: Partial<IBookInput>): Promise<IBook> {
-    const updated = await booksService.updateBook(id, updates)
-    const idx = books.value.findIndex(b => b.id === id)
-    if (idx !== -1) books.value[idx] = updated
-    books.value.sort(sortFn)
-    return updated
+    const updated = await booksService.updateBook(id, updates);
+    const idx = books.value.findIndex((b) => b.id === id);
+    if (idx !== -1) books.value[idx] = updated;
+    books.value.sort(sortFn);
+    return updated;
   }
 
   /**
@@ -80,12 +80,12 @@ export const useBooksStore = defineStore('books', () => {
    * @throws {Error} If the service call fails
    */
   async function deleteBook(id: number): Promise<void> {
-    await booksService.deleteBook(id)
-    books.value = books.value.filter(b => b.id !== id)
+    await booksService.deleteBook(id);
+    books.value = books.value.filter((b) => b.id !== id);
   }
 
-  return { books, loading, error, fetchBooks, addBook, updateBook, deleteBook }
-})
+  return { books, loading, error, fetchBooks, addBook, updateBook, deleteBook };
+});
 
 /**
  * Client-side sort function for the books array.
@@ -96,8 +96,8 @@ export const useBooksStore = defineStore('books', () => {
  * @returns {number} Sort comparison result
  */
 function sortFn(a: IBook, b: IBook): number {
-  if (!a.completed_at && b.completed_at) return 1
-  if (a.completed_at && !b.completed_at) return -1
-  if (!a.completed_at && !b.completed_at) return b.created_at.localeCompare(a.created_at)
-  return b.completed_at!.localeCompare(a.completed_at!)
+  if (!a.completed_at && b.completed_at) return 1;
+  if (a.completed_at && !b.completed_at) return -1;
+  if (!a.completed_at && !b.completed_at) return b.created_at.localeCompare(a.created_at);
+  return b.completed_at!.localeCompare(a.completed_at!);
 }

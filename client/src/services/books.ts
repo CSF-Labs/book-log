@@ -1,5 +1,5 @@
-import type { IBook } from '../models/IBook'
-import type { IBookInput } from '../models/IBookInput'
+import type { IBook } from '../models/IBook';
+import type { IBookInput } from '../models/IBookInput';
 
 /**
  * Fetches all books from the backend API.
@@ -10,9 +10,9 @@ import type { IBookInput } from '../models/IBookInput'
  * @endpoint GET /api/books
  */
 export async function getBooks(): Promise<IBook[]> {
-  const res = await fetch('/api/books')
-  if (!res.ok) throw new Error('Failed to fetch books')
-  return res.json()
+  const res = await fetch('/api/books');
+  if (!res.ok) throw new Error('Failed to fetch books');
+  return res.json();
 }
 
 /**
@@ -28,10 +28,10 @@ export async function createBook(input: IBookInput): Promise<IBook> {
   const res = await fetch('/api/books', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input)
-  })
-  if (!res.ok) throw new Error('Failed to create book')
-  return res.json()
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error('Failed to create book');
+  return res.json();
 }
 
 /**
@@ -48,10 +48,10 @@ export async function updateBook(id: number, updates: Partial<IBookInput>): Prom
   const res = await fetch(`/api/books/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(updates)
-  })
-  if (!res.ok) throw new Error('Failed to update book')
-  return res.json()
+    body: JSON.stringify(updates),
+  });
+  if (!res.ok) throw new Error('Failed to update book');
+  return res.json();
 }
 
 /**
@@ -64,6 +64,6 @@ export async function updateBook(id: number, updates: Partial<IBookInput>): Prom
  * @endpoint DELETE /api/books/:id
  */
 export async function deleteBook(id: number): Promise<void> {
-  const res = await fetch(`/api/books/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw new Error('Failed to delete book')
+  const res = await fetch(`/api/books/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('Failed to delete book');
 }

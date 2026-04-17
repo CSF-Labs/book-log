@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useBooksStore } from '@/stores/books'
-import type { IBook } from '@/models/IBook'
-import type { IBookInput } from '@/models/IBookInput'
-import BookForm from '@/components/BookForm.vue'
-import BookCard from '@/components/BookCard.vue'
-import BookList from '@/components/BookList.vue'
+import { ref, onMounted, type Ref } from 'vue';
+import { useBooksStore } from '@/stores/books';
+import type { IBook } from '@/models/IBook';
+import type { IBookInput } from '@/models/IBookInput';
+import BookForm from '@/components/BookForm.vue';
+import BookCard from '@/components/BookCard.vue';
+import BookList from '@/components/BookList.vue';
 
-const store = useBooksStore()
+const store = useBooksStore();
 
 /** @type {Ref<IBook | null>} Currently editing book, or null if adding new */
-const editingBook = ref<IBook | null>(null)
+const editingBook: Ref<IBook | null> = ref(null);
 
 /** @type {Ref<boolean>} Whether the add/edit dialog is open */
-const showForm = ref(false)
+const showForm = ref(false);
 
 /** @type {Ref<string | null>} Error message from add/edit/delete actions */
-const actionError = ref<string | null>(null)
+const actionError: Ref<string | null> = ref(null);
 
 /** @type {Ref<'grid' | 'list'>} Current view mode */
-const viewMode = ref<'grid' | 'list'>('list')
+const viewMode: Ref<'grid' | 'list'> = ref('list');
 
-onMounted(() => store.fetchBooks())
+onMounted(() => store.fetchBooks());
 
 /**
  * Handles adding a new book.
@@ -31,12 +31,12 @@ onMounted(() => store.fetchBooks())
  * @returns {Promise<void>}
  */
 async function handleAdd(data: IBookInput): Promise<void> {
-  actionError.value = null
+  actionError.value = null;
   try {
-    await store.addBook(data)
-    showForm.value = false
+    await store.addBook(data);
+    showForm.value = false;
   } catch {
-    actionError.value = 'Failed to add book'
+    actionError.value = 'Failed to add book';
   }
 }
 
@@ -48,14 +48,14 @@ async function handleAdd(data: IBookInput): Promise<void> {
  * @returns {Promise<void>}
  */
 async function handleEdit(data: IBookInput): Promise<void> {
-  if (!editingBook.value) return
-  actionError.value = null
+  if (!editingBook.value) return;
+  actionError.value = null;
   try {
-    await store.updateBook(editingBook.value.id, data)
-    editingBook.value = null
-    showForm.value = false
+    await store.updateBook(editingBook.value.id, data);
+    editingBook.value = null;
+    showForm.value = false;
   } catch {
-    actionError.value = 'Failed to update book'
+    actionError.value = 'Failed to update book';
   }
 }
 
@@ -67,12 +67,12 @@ async function handleEdit(data: IBookInput): Promise<void> {
  * @returns {Promise<void>}
  */
 async function handleDelete(id: number): Promise<void> {
-  if (!confirm('Delete this book?')) return
-  actionError.value = null
+  if (!confirm('Delete this book?')) return;
+  actionError.value = null;
   try {
-    await store.deleteBook(id)
+    await store.deleteBook(id);
   } catch {
-    actionError.value = 'Failed to delete book'
+    actionError.value = 'Failed to delete book';
   }
 }
 
@@ -83,8 +83,8 @@ async function handleDelete(id: number): Promise<void> {
  * @returns {void}
  */
 function startEdit(book: IBook): void {
-  editingBook.value = book
-  showForm.value = true
+  editingBook.value = book;
+  showForm.value = true;
 }
 </script>
 
@@ -109,7 +109,11 @@ function startEdit(book: IBook): void {
         v-model="showForm"
         max-width="500"
         data-testid="add-form-section"
-        @update:model-value="(val) => { if (!val) editingBook = null }"
+        @update:model-value="
+          (val) => {
+            if (!val) editingBook = null;
+          }
+        "
       >
         <v-card elevation="3" class="form-card">
           <v-card-title class="pt-6 pb-3">
@@ -121,7 +125,10 @@ function startEdit(book: IBook): void {
             <BookForm
               :editing="editingBook || undefined"
               @submit="editingBook ? handleEdit($event) : handleAdd($event)"
-              @cancel="editingBook = null; showForm = false"
+              @cancel="
+                editingBook = null;
+                showForm = false;
+              "
             />
           </v-card-text>
         </v-card>
@@ -153,7 +160,10 @@ function startEdit(book: IBook): void {
           size="large"
           class="mt-6"
           data-testid="add-book-btn"
-          @click="showForm = true; editingBook = null"
+          @click="
+            showForm = true;
+            editingBook = null;
+          "
         >
           Add your first book
         </v-btn>
@@ -167,7 +177,10 @@ function startEdit(book: IBook): void {
               variant="tonal"
               size="small"
               data-testid="add-book-btn"
-              @click="showForm = true; editingBook = null"
+              @click="
+                showForm = true;
+                editingBook = null;
+              "
             >
               Add book
             </v-btn>
@@ -214,7 +227,11 @@ function startEdit(book: IBook): void {
 
 <style scoped>
 .app-background {
-  background: linear-gradient(135deg, var(--v-theme-surface) 0%, rgba(var(--v-theme-primary-rgb), 0.02) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--v-theme-surface) 0%,
+    rgba(var(--v-theme-primary-rgb), 0.02) 100%
+  );
   min-height: 100vh;
 }
 

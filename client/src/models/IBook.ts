@@ -12,12 +12,12 @@
  * @property {string} created_at - ISO timestamp when the book record was created
  */
 export interface IBook {
-  id: number
-  title: string
-  author: string
-  completed_at: string | null
-  rating: number | null
-  page_count: number | null
-  genre: string | null
-  created_at: string
+  id: number;
+  title: string;
+  author: string;
+  completed_at: string | null;
+  rating: number | null;
+  page_count: number | null;
+  genre: string | null;
+  created_at: string;
 }
